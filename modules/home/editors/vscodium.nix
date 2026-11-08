@@ -71,6 +71,7 @@ in
           ]
         )
         ++ (with vscodeExtensions.open-vsx; [
+          google.google-antigravity
           jeanp413.open-remote-ssh
           sst-dev.opencode
         ])

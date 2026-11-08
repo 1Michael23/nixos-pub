@@ -90,6 +90,7 @@ in
     ../../modules/home/shell/fish.nix
     ../../modules/home/shell/git.nix
     ../../modules/home/editors/vscodium.nix
+    ../../modules/home/editors/antigravity.nix
     ../../modules/home/editors/opencode.nix
     ../../modules/home/editors/pi.nix
     ../../modules/home/editors/neovim.nix
