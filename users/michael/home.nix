@@ -46,6 +46,7 @@
     ../../modules/home/darwin/aerospace.nix
   ]
   ++ lib.optionals isLinux [
+    ../../modules/home/editors/claude.nix
     ../../modules/home/desktop/xdg.nix
     ../../modules/home/desktop/chromium.nix
     ../../modules/home/desktop/librewolf.nix
