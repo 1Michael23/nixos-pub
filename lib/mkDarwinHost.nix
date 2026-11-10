@@ -21,7 +21,6 @@ darwin.lib.darwinSystem {
   modules = [
     { nixpkgs.config.allowUnfree = true; }
     ../hosts/${hostname}/configuration.nix
-    ../modules/system/mcp-nixos.nix
     sops-nix.darwinModules.sops
     home-manager.darwinModules.home-manager
     {
