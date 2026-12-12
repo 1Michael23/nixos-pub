@@ -54,17 +54,38 @@ curl http://127.0.0.1:3000/api/health   # Grafana
   (made by `grafana-init-secrets`; if `grafana.db` exists without a key the
   init refuses — delete the DB and restart both units)
 
-## Agent access (Grafana MCP)
+## Agent access
 
-Claude Code and OpenCode on framework run `mcp-grafana --disable-write`
-(config in `modules/home/editors/grafana-mcp.nix`). One-time
-setup, and again after the DB is deleted:
+Two read-only MCP servers, both on framework:
+
+- **Metrics** — `mcp-grafana --disable-write`
+  (`modules/home/editors/grafana-mcp.nix`), querying the provisioned
+  `victoriametrics` datasource with the Prometheus tools (`query_prometheus`
+  takes `startTime`/`endTime`; `--disable-write` drops the pass-through query
+  tools, so only per-datasource tools remain). Grafana, not the client,
+  enforces read-only.
+- **Logs** — `mcp-victorialogs` (`modules/home/editors/victorialogs-mcp.nix`,
+  packaged in `pkgs/mcp-victorialogs.nix`), talking LogsQL to 9428 directly.
+  Its `query`/`hits` tools need `start`/`end`; `stats_query` takes a single
+  `time` and keeps `_time:...` inside the LogsQL. `MCP_DISABLED_TOOLS`
+  excludes `documentation`, whose embedded vector index is a memory sink.
+
+Grafana's server cannot query VictoriaLogs: its log tools speak Loki and
+return an empty result (not an error) against the `victorialogs` datasource,
+which is why the second server exists. Metrics — including the stores' own
+`vl_*`/`vm_*` self-metrics — are unaffected: they come from the Prometheus
+(`victoriametrics`) datasource.
+
+One-time Grafana setup, and again after the DB is deleted:
 
 1. Grafana → Administration → Service accounts → add `agent-mcp`, role
    **Viewer** → add token.
 2. `sops secrets/framework.yaml` → `grafana-mcp-token: <token>`.
-3. Switch framework; `claude mcp list` should show `grafana` connected
-   (OpenCode lists it under MCP).
+3. Switch framework; `claude mcp list` should show `grafana` and
+   `victorialogs` connected (OpenCode lists them under MCP).
+
+Neither server needs a token for VictoriaLogs: 9428 is firewalled to the
+known source IPs and the tailnet.
 
 ## Querying
 
