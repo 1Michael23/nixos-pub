@@ -71,6 +71,23 @@ in
       attribution = false;
       includeCoAuthoredBy = false;
 
+      # The sandbox only covers Bash, so the Read tool (and the Edit/Write
+      # tools, which inherit Read deny rules) needs its own rules. Absolute
+      # paths need `//` here: a single `/` anchors at the settings source, so
+      # `Read(/run/...)` would match `~/.claude/run/...` and protect nothing.
+      # `~/.config/sops-nix/secrets` is a symlink into the runtime secrets dir,
+      # so the real path is listed too; it holds the private age key.
+      permissions.deny = [
+        "Read(~/.ssh/**)"
+        "Read(~/.config/sops/**)"
+        "Read(~/.config/sops-nix/**)"
+        "Read(~/.docker/**)"
+        "Read(~/.config/gh/**)"
+        "Read(~/.git-credentials)"
+        "Read(~/.config/git/credentials)"
+        "Read(//run/user/*/secrets.d/**)"
+      ];
+
       sandbox = {
         enabled = true;
         autoAllowBashIfSandboxed = true;
@@ -79,8 +96,17 @@ in
 
         # nix needs the daemon socket (seccomp blocks it) and libgit2 chokes
         # on the sandbox's .gitmodules mask; git commit needs gpg-agent to sign.
+        # Only the subcommands the agent loop actually needs go unsandboxed:
+        # `nix run` stays sandboxed except for the repo's own lint apps, and
+        # `nix shell`/`develop` are never allowed out.
         excludedCommands = [
-          "nix *"
+          "nix build *"
+          "nix eval *"
+          "nix flake *"
+          "nix fmt *"
+          "nix log *"
+          "nix run .#check *"
+          "nix run .#check-eval *"
           "nix-eval-jobs *"
           "nh *"
           "git commit *"
@@ -91,9 +117,15 @@ in
             "~/.cache/nix"
             "~/.local/state/nix"
           ];
+          # Sandbox paths are real paths (`/run/...` is absolute, unlike the
+          # permission rules above), and on Linux a wildcard only works after
+          # the first directory name of the full path. `~/.config/sops-nix`
+          # points into the runtime dir, so both sides are denied here.
           denyRead = [
             "~/.ssh"
             "~/.config/sops"
+            "~/.config/sops-nix"
+            "/run/user/*/secrets.d"
             "~/.docker"
             "~/.config/gh"
             "~/.git-credentials"
