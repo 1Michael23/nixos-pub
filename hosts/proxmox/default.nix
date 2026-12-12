@@ -5,6 +5,11 @@
   ...
 }:
 
+let
+  # Shared observability inventory; the VM also uploads its own journal to
+  # the local VictoriaLogs (127.0.0.1 below).
+  sources = import ../../modules/system/observability/sources.nix;
+in
 {
   imports = [
     ./disko.nix
@@ -16,6 +21,9 @@
     ./nvidia.nix
     ../../modules/system/services/media.nix
     ../../modules/system/services/crafty.nix
+    ../../modules/system/observability/server.nix
+    ../../modules/system/observability/grafana.nix
+    ../../modules/system/observability/journal-upload.nix
 
     inputs.disko.nixosModules.disko
     inputs.nixarr.nixosModules.default
@@ -49,6 +57,19 @@
       enable = true;
       openFirewall = true;
     };
+    journald = {
+      # Persist the journal so upload keeps history across reboots.
+      settings.Journal.Storage = "persistent";
+      # The stack runs here: upload to the local VictoriaLogs instead of
+      # resolving `proxmox` over the tailnet.
+      upload.settings.Upload.URL = lib.mkForce "http://127.0.0.1:${toString sources.ports.victorialogs}/insert/journald";
+    };
+  };
+
+  # Order upload after the log store it feeds; upstream RestartSec is 3s.
+  systemd.services.systemd-journal-upload = {
+    wants = [ "victorialogs.service" ];
+    after = [ "victorialogs.service" ];
   };
 
   nix = {

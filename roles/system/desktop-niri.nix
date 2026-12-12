@@ -22,6 +22,25 @@
         '';
       });
     })
+    # localsend's Flutter runner NEEDs libz.so.1 and has no zlib in RUNPATH.
+    # nixpkgs sets `runtimeDependencies = [ zlib ]`, but its dart-fixup-hook
+    # emits the LD_LIBRARY_PATH entry with literal double quotes, and
+    # localsend's own `extraWrapProgramArgs` uses a literal `$out`, so the
+    # wrapped binary still dies with "libz.so.1: cannot open shared object
+    # file" (checked against localsend 1.18.0 in nixpkgs c555305). Append a
+    # real path ourselves. `$ORIGIN/lib` in the main ELF already covers
+    # $out/app/localsend/lib, so only zlib needs adding.
+    # TODO: drop once nixpkgs' dart-fixup-hook emits an unquoted lib path.
+    (_final: prev: {
+      localsend = prev.localsend.overrideAttrs (old: {
+        extraWrapProgramArgs = (old.extraWrapProgramArgs or [ ]) ++ [
+          "--suffix"
+          "LD_LIBRARY_PATH"
+          ":"
+          "${prev.lib.getLib prev.zlib}/lib"
+        ];
+      });
+    })
   ];
 
   environment = {

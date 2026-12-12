@@ -18,6 +18,16 @@ let
     target = config.system.boot.loader.kernelFile;
     inherit (config.system) modulesTree;
   };
+
+  # The stock bgrt theme puts the password dialog at 38.2% of the screen,
+  # which overlaps the firmware Framework wordmark. Keep the firmware
+  # background and NixOS spinner, but move the dialog below the logo.
+  plymouthFrameworkTheme = pkgs.runCommand "plymouth-bgrt-framework" { } ''
+    mkdir -p $out/share/plymouth/themes/bgrt-framework
+    sed 's/^DialogVerticalAlignment=.*/DialogVerticalAlignment=.65/' \
+      ${config.boot.plymouth.package}/share/plymouth/themes/bgrt/bgrt.plymouth \
+      > $out/share/plymouth/themes/bgrt-framework/bgrt-framework.plymouth
+  '';
 in
 {
   imports = [
@@ -33,6 +43,7 @@ in
     ../../modules/system/browsers.nix
     ../../modules/system/services/usbguard.nix
     ../../modules/system/theme/fonts.nix
+    ../../modules/system/observability/journal-upload.nix
 
     inputs.lanzaboote.nixosModules.lanzaboote
     inputs.nix-mineral.nixosModules.nix-mineral
@@ -62,6 +73,15 @@ in
     lanzaboote = {
       enable = true;
       pkiBundle = "/var/lib/sbctl";
+    };
+
+    # Graphical boot splash. `bgrt` uses the firmware Framework logo exported
+    # via BGRT and draws the NixOS spinner over it. Plymouth also owns the
+    # cryptroot passphrase prompt in the systemd initrd.
+    plymouth = {
+      enable = true;
+      theme = "bgrt-framework";
+      themePackages = [ plymouthFrameworkTheme ];
     };
 
     tmp = {
@@ -96,6 +116,12 @@ in
       # cryptsetup.target, stalling sysinit and any polkit/run0 switch. Root is
       # unlocked from the initrd and /efi comes from fstab, so nothing needs it.
       "systemd.gpt_auto=0"
+      # Hide routine boot chatter behind Plymouth. Keep loglevel=4 so warnings
+      # and errors are captured for Plymouth's Esc details view; do not use
+      # nix-mineral's quiet-boot option because it also sets
+      # boot.initrd.verbose, which was removed.
+      "quiet"
+      "udev.log_level=3"
     ];
   };
 
@@ -277,6 +303,10 @@ in
       fi
     '';
   };
+
+  # Laptop: slow the 3s retry so a dead tailnet link doesn't spin upload
+  # constantly; it resumes when the tailnet is back.
+  systemd.services.systemd-journal-upload.serviceConfig.RestartSec = lib.mkForce "60s";
 
   users.mutableUsers = true;
   users.users.michael = {

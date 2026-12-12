@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   home.packages = [ pkgs.localsend ];
 
@@ -14,7 +14,8 @@
       PartOf = [ "graphical-session.target" ];
     };
     Service = {
-      ExecStart = "${pkgs.localsend}/bin/localsend --hidden";
+      # localsend 1.18.0 ships the executable as localsend_app (meta.mainProgram).
+      ExecStart = "${lib.getExe pkgs.localsend} --hidden";
       Restart = "on-failure";
     };
     Install.WantedBy = [ "graphical-session.target" ];

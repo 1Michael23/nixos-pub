@@ -34,6 +34,10 @@ My personal NixOS + nix-darwin configuration.
 └── secrets/       # sops-encrypted yaml
 ```
 
+The observability stack (VictoriaLogs + VictoriaMetrics + Grafana) lives on
+the proxmox VM; see `hosts/proxmox/observability.md` for the runbook and
+`modules/system/observability/` for the modules.
+
 ## Import Hierarchy
 
 ```
@@ -44,6 +48,7 @@ flake.nix
 │   ├── hosts/framework/
 │   ├── roles/system/base.nix
 │   ├── roles/system/desktop-niri.nix
+│   ├── modules/system/observability/journal-upload.nix
 │   └── home-manager → users/michael/home.nix
 │       ├── roles/home/development.nix
 │       ├── roles/home/photography.nix
@@ -54,6 +59,7 @@ flake.nix
 ├── proxmox (mkHost)
 │   ├── hosts/proxmox/
 │   ├── roles/system/base.nix
+│   ├── modules/system/observability/    # VL + VM + Grafana + journal upload
 │   └── home-manager → users/michael/home-server.nix
 │       └── roles/home/development.nix
 │

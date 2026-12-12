@@ -13,7 +13,6 @@
     logrotate.enable = true;
     journald = {
       settings.Journal.Storage = "persistent";
-      upload.enable = false;
     };
   };
 
