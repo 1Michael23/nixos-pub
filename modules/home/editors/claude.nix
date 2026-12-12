@@ -77,6 +77,15 @@ in
         allowUnsandboxedCommands = false;
         failIfUnavailable = true;
 
+        # nix needs the daemon socket (seccomp blocks it) and libgit2 chokes
+        # on the sandbox's .gitmodules mask; git commit needs gpg-agent to sign.
+        excludedCommands = [
+          "nix *"
+          "nix-eval-jobs *"
+          "nh *"
+          "git commit *"
+        ];
+
         filesystem = {
           allowWrite = [
             "~/.cache/nix"
@@ -86,6 +95,9 @@ in
             "~/.ssh"
             "~/.config/sops"
             "~/.docker"
+            "~/.config/gh"
+            "~/.git-credentials"
+            "~/.config/git/credentials"
           ];
         };
 
