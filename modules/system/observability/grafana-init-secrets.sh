@@ -6,7 +6,7 @@
 #
 # The guard refuses when grafana.db exists but the key is gone: a fresh key
 # would silently corrupt the stored secrets. Recovery is restore from backup
-# or delete grafana.db and restart this unit (observability.md section 6);
+# or delete grafana.db and restart this unit (see observability.md, Grafana);
 # RemainAfterExit means restarting grafana alone never re-runs this.
 set -euo pipefail
 dataDir=@dataDir@
@@ -37,5 +37,5 @@ elif [ ! -s "$dir/initial-admin-password" ]; then
   # DB exists: the password was changed in the UI, nothing to mint.
   echo "grafana-init-secrets: $db exists; not generating initial-admin-password." >&2
   echo "Reset the admin password with 'grafana cli admin reset-admin-password'" >&2
-  echo "if you are locked out (see observability.md, section 4)." >&2
+  echo "if you are locked out (see observability.md, Grafana)." >&2
 fi

@@ -15,11 +15,20 @@ let
     lib.concatMapStringsSep "\n" (
       addr: "iptables -A nixos-fw -p ${proto} --dport ${toString dport} -s ${addr} -j nixos-fw-accept"
     ) addrs;
+
+  # PVE nodes + HA: journal upload / Alloy push to VL, metric server / Kuma
+  # monitors to VM.
+  pveAndHa = [
+    hosts.proxmini
+    hosts.proxmax
+    hosts.homeassistant
+  ];
 in
 {
-  # Central log store (:9428) + syslog receiver (:5514)
+  # Central log store + syslog receiver
   services.victorialogs = {
     enable = true;
+    listenAddress = ":${toString ports.victorialogs}";
     extraOptions = [
       "-retentionPeriod=${retention.victorialogsPeriod}"
       "-retention.maxDiskSpaceUsageBytes=${retention.victorialogsMaxBytes}"
@@ -29,56 +38,25 @@ in
     ];
   };
 
-  # Metric store (:8428); scrapes the existing nixarr node exporter plus the
-  # stack's own metrics, so Grafana can watch retention/ingestion/disk usage
+  # Metric store; scrapes the existing nixarr node exporter plus the stack's
+  # own metrics, so Grafana can watch retention/ingestion/disk usage
   # (vl_* / vm_*) instead of the stack being blind to itself.
   services.victoriametrics = {
     enable = true;
+    listenAddress = ":${toString ports.victoriametrics}";
     retentionPeriod = retention.victoriametricsPeriod;
-    prometheusConfig.scrape_configs = [
-      {
-        job_name = "node";
-        static_configs = [
-          {
-            targets = [ "127.0.0.1:9100" ]; # nixarr exporter, see media.nix
-          }
-        ];
-      }
-      {
-        job_name = "victorialogs";
-        static_configs = [
-          {
-            targets = [ "127.0.0.1:9428" ];
-          }
-        ];
-      }
-      {
-        job_name = "victoriametrics";
-        static_configs = [
-          {
-            targets = [ "127.0.0.1:8428" ];
-          }
-        ];
-      }
-    ];
+    prometheusConfig.scrape_configs = lib.mapAttrsToList (job_name: port: {
+      inherit job_name;
+      static_configs = [ { targets = [ "127.0.0.1:${toString port}" ]; } ];
+    }) { inherit (ports) node victorialogs victoriametrics; };
   };
 
   networking.firewall.extraCommands = lib.concatLines [
-    # PVE journal upload (proxmini/proxmax) + HA Alloy Loki push
-    (allow "tcp" ports.victorialogs [
-      hosts.proxmini
-      hosts.proxmax
-      hosts.homeassistant
-    ])
+    (allow "tcp" ports.victorialogs pveAndHa)
+    (allow "tcp" ports.victoriametrics pveAndHa)
     # UniFi syslog
     (allow "tcp" ports.syslog [ hosts.unifi ])
     (allow "udp" ports.syslog [ hosts.unifi ])
-    # PVE cluster metric server + Kuma monitors
-    (allow "tcp" ports.victoriametrics [
-      hosts.proxmini
-      hosts.proxmax
-      hosts.homeassistant
-    ])
     # Grafana for Kuma monitors
     (allow "tcp" ports.grafana [ hosts.homeassistant ])
   ];

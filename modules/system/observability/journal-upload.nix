@@ -7,12 +7,11 @@
 { lib, ... }:
 
 let
-  sources = import ./sources.nix;
-  inherit (sources) ports;
+  inherit (import ./sources.nix) ports vm;
 in
 {
   services.journald.upload = {
     enable = true;
-    settings.Upload.URL = lib.mkDefault "http://100.87.46.109:${toString ports.victorialogs}/insert/journald";
+    settings.Upload.URL = lib.mkDefault "http://${vm.tailnet}:${toString ports.victorialogs}/insert/journald";
   };
 }

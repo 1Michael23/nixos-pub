@@ -2,6 +2,7 @@
 { config, pkgs, ... }:
 
 let
+  inherit (import ./sources.nix) ports;
   cfg = config.services.grafana;
   # Generated at first boot by grafana-init-secrets below; never in the
   # store or sops (the Grafana DB is disposable bootstrap state). Keep the
@@ -11,8 +12,9 @@ in
 {
   services.grafana = {
     enable = true;
-    # The only plugin; with declarativePlugins set this list is Grafana's
-    # entire plugin directory.
+    # Grafana 13.2+ ships even the Prometheus datasource as a plugin, and
+    # declarativePlugins replaces the preinstalled set: both plugins must
+    # stay listed or their datasources disappear.
     declarativePlugins = with pkgs.grafanaPlugins; [
       prometheus
       victoriametrics-logs-datasource
@@ -22,15 +24,15 @@ in
       datasources.settings.datasources = [
         {
           name = "VictoriaMetrics";
-          type = "prometheus"; # native type, no extra plugin needed
-          url = "http://127.0.0.1:8428";
+          type = "prometheus"; # provided by the prometheus plugin above
+          url = "http://127.0.0.1:${toString ports.victoriametrics}";
           uid = "victoriametrics";
           isDefault = true;
         }
         {
           name = "VictoriaLogs";
           type = "victoriametrics-logs-datasource";
-          url = "http://127.0.0.1:9428";
+          url = "http://127.0.0.1:${toString ports.victorialogs}";
           uid = "victorialogs";
         }
       ];
@@ -41,6 +43,7 @@ in
         # Wide bind so tailnet users can reach it; server.nix restricts
         # actual access by source address.
         http_addr = "0.0.0.0";
+        http_port = ports.grafana;
         domain = "proxmox";
       };
       security = {
