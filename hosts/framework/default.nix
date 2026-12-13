@@ -43,7 +43,6 @@ in
     ../../modules/system/browsers.nix
     ../../modules/system/services/usbguard.nix
     ../../modules/system/theme/fonts.nix
-    ../../modules/system/observability/journal-upload.nix
 
     inputs.lanzaboote.nixosModules.lanzaboote
     inputs.nix-mineral.nixosModules.nix-mineral
@@ -303,10 +302,6 @@ in
       fi
     '';
   };
-
-  # Laptop: slow the 3s retry so a dead tailnet link doesn't spin upload
-  # constantly; it resumes when the tailnet is back.
-  systemd.services.systemd-journal-upload.serviceConfig.RestartSec = lib.mkForce "60s";
 
   users.mutableUsers = true;
   users.users.michael = {

@@ -1,9 +1,19 @@
 # VictoriaLogs + VictoriaMetrics + source-restricted firewall (proxmox VM).
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   sources = import ./sources.nix;
   inherit (sources) hosts ports retention;
+
+  # Locks VM's delete_series (/api/v1/admin/tsdb/delete_series), otherwise
+  # open to the whole tailnet. Minted per start in the unit's 0700 runtime
+  # dir (never the store); root reads it if a deletion is ever needed.
+  vmDeleteKey = "/run/victoriametrics/delete-auth-key";
 
   # One iptables rule per source address, appended to the nixos-fw chain:
   # the module inserts extraCommands before its final log-refuse rule, so
@@ -16,8 +26,8 @@ let
       addr: "iptables -A nixos-fw -p ${proto} --dport ${toString dport} -s ${addr} -j nixos-fw-accept"
     ) addrs;
 
-  # PVE nodes + HA: journal upload / Alloy push to VL, metric server / Kuma
-  # monitors to VM.
+  # PVE nodes + HA: journal upload / Alloy push to VL, PVE metric server to
+  # VM, and HA's Kuma JSON checks query both.
   pveAndHa = [
     hosts.proxmini
     hosts.proxmax
@@ -31,7 +41,9 @@ in
     listenAddress = ":${toString ports.victorialogs}";
     extraOptions = [
       "-retentionPeriod=${retention.victorialogsPeriod}"
-      "-retention.maxDiskSpaceUsageBytes=${retention.victorialogsMaxBytes}"
+      # Cannot be combined with -retention.maxDiskSpaceUsageBytes (VL
+      # refuses to start); see sources.nix for why it is a percentage.
+      "-retention.maxDiskUsagePercent=${toString retention.victorialogsMaxDiskPercent}"
       "-syslog.listenAddr.udp=:${toString ports.syslog}"
       "-syslog.listenAddr.tcp=:${toString ports.syslog}"
       "-syslog.timezone=${config.time.timeZone}"
@@ -39,17 +51,39 @@ in
   };
 
   # Metric store; scrapes the existing nixarr node exporter plus the stack's
-  # own metrics, so Grafana can watch retention/ingestion/disk usage
-  # (vl_* / vm_*) instead of the stack being blind to itself.
+  # own metrics (VL, VM and Grafana's default /metrics), so Grafana can watch
+  # retention/ingestion/disk usage instead of the stack being blind to itself.
   services.victoriametrics = {
     enable = true;
     listenAddress = ":${toString ports.victoriametrics}";
     retentionPeriod = retention.victoriametricsPeriod;
-    prometheusConfig.scrape_configs = lib.mapAttrsToList (job_name: port: {
-      inherit job_name;
-      static_configs = [ { targets = [ "127.0.0.1:${toString port}" ]; } ];
-    }) { inherit (ports) node victorialogs victoriametrics; };
+    extraOptions = [
+      # TrueNAS's reporting exporter pushes Graphite plaintext here; the
+      # listener only accepts writes.
+      "-graphiteListenAddr=:${toString ports.graphite}"
+      # Read lazily: until the file exists VM uses a random key (fails closed).
+      "-deleteAuthKey=file://${vmDeleteKey}"
+    ];
+    prometheusConfig.scrape_configs =
+      lib.mapAttrsToList
+        (job_name: port: {
+          inherit job_name;
+          static_configs = [ { targets = [ "127.0.0.1:${toString port}" ]; } ];
+        })
+        {
+          inherit (ports)
+            node
+            victorialogs
+            victoriametrics
+            grafana
+            ;
+        };
   };
+
+  # openssl uses getrandom(): the unit's DevicePolicy=strict hides /dev/urandom.
+  # "-": a failure must not stop VM; without the file it keeps a random key.
+  systemd.services.victoriametrics.serviceConfig.ExecStartPre =
+    "-${lib.getExe pkgs.openssl} rand -hex 32 -out ${vmDeleteKey}";
 
   networking.firewall.extraCommands = lib.concatLines [
     (allow "tcp" ports.victorialogs pveAndHa)
@@ -57,6 +91,10 @@ in
     # UniFi syslog
     (allow "tcp" ports.syslog [ hosts.unifi ])
     (allow "udp" ports.syslog [ hosts.unifi ])
+    # TrueNAS syslog + reporting exporter
+    (allow "tcp" ports.syslog [ hosts.truenas ])
+    (allow "udp" ports.syslog [ hosts.truenas ])
+    (allow "tcp" ports.graphite [ hosts.truenas ])
     # Grafana for Kuma monitors
     (allow "tcp" ports.grafana [ hosts.homeassistant ])
   ];

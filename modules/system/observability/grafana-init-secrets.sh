@@ -34,8 +34,12 @@ if [ ! -s "$db" ]; then
     mv "$dir/initial-admin-password.tmp" "$dir/initial-admin-password"
   fi
 elif [ ! -s "$dir/initial-admin-password" ]; then
-  # DB exists: the password was changed in the UI, nothing to mint.
-  echo "grafana-init-secrets: $db exists; not generating initial-admin-password." >&2
+  # DB exists, so Grafana ignores admin_password, but its $__file{} still
+  # has to resolve or Grafana refuses to start: write an unusable filler.
+  echo "grafana-init-secrets: $db exists; writing a placeholder initial-admin-password." >&2
   echo "Reset the admin password with 'grafana cli admin reset-admin-password'" >&2
   echo "if you are locked out (see observability.md, Grafana)." >&2
+  openssl rand -base64 18 > "$dir/initial-admin-password.tmp"
+  chmod 0400 "$dir/initial-admin-password.tmp"
+  mv "$dir/initial-admin-password.tmp" "$dir/initial-admin-password"
 fi

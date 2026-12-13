@@ -1,6 +1,7 @@
-# Read-only access to the proxmox observability stack for Claude Code and
-# OpenCode, through Grafana's provisioned VictoriaMetrics/VictoriaLogs
-# datasources. Auth is the `agent-mcp` Viewer service-account token (sops,
+# Read-only metrics access to the proxmox observability stack for Claude Code
+# and OpenCode, through Grafana's provisioned VictoriaMetrics datasource (logs
+# go through victorialogs-mcp.nix: this server's Loki tools return nothing
+# against VictoriaLogs). Auth is the `agent-mcp` Viewer service-account token (sops,
 # secrets/framework.yaml); --disable-write drops every write tool and
 # Grafana enforces read-only. Imported on framework only (home.nix isLinux):
 # no other host's sops file carries the token.

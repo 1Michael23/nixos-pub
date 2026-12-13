@@ -2,7 +2,7 @@
 { config, pkgs, ... }:
 
 let
-  inherit (import ./sources.nix) ports;
+  inherit (import ./sources.nix) ports vm;
   cfg = config.services.grafana;
   # Generated at first boot by grafana-init-secrets below; never in the
   # store or sops (the Grafana DB is disposable bootstrap state). Keep the
@@ -44,7 +44,11 @@ in
         # actual access by source address.
         http_addr = "0.0.0.0";
         http_port = ports.grafana;
-        domain = "proxmox";
+        # Generated links (incl. mcp-grafana's "Open in Grafana" deeplinks)
+        # are built from domain; `proxmox` resolves to the firewalled LAN IP
+        # on framework, so use the tailnet IP. root_url stays the default,
+        # derived from domain and http_port.
+        domain = vm.tailnet;
       };
       security = {
         secret_key = "$__file{${secretsDir}/secret-key}";

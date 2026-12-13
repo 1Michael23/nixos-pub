@@ -13,6 +13,10 @@
     logrotate.enable = true;
     journald = {
       settings.Journal.Storage = "persistent";
+      # Laptop logs are sensitive and stay local (agents read them here). A
+      # plain false, not mkForce, so any future import of a module that
+      # enables upload fails evaluation with a conflict instead of shipping.
+      upload.enable = false;
     };
   };
 

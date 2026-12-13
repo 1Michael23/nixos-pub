@@ -23,7 +23,6 @@ in
     ../../modules/system/services/crafty.nix
     ../../modules/system/observability/server.nix
     ../../modules/system/observability/grafana.nix
-    ../../modules/system/observability/journal-upload.nix
 
     inputs.disko.nixosModules.disko
     inputs.nixarr.nixosModules.default
@@ -60,9 +59,11 @@ in
     journald = {
       # Persist the journal so upload keeps history across reboots.
       settings.Journal.Storage = "persistent";
-      # The stack runs here: upload to the local VictoriaLogs instead of
-      # resolving `proxmox` over the tailnet.
-      upload.settings.Upload.URL = lib.mkForce "http://127.0.0.1:${toString sources.ports.victorialogs}/insert/journald";
+      # The stack runs here: upload straight to the local VictoriaLogs.
+      upload = {
+        enable = true;
+        settings.Upload.URL = "http://127.0.0.1:${toString sources.ports.victorialogs}/insert/journald";
+      };
     };
   };
 

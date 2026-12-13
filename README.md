@@ -48,7 +48,6 @@ flake.nix
 │   ├── hosts/framework/
 │   ├── roles/system/base.nix
 │   ├── roles/system/desktop-niri.nix
-│   ├── modules/system/observability/journal-upload.nix
 │   └── home-manager → users/michael/home.nix
 │       ├── roles/home/development.nix
 │       ├── roles/home/photography.nix
@@ -59,7 +58,7 @@ flake.nix
 ├── proxmox (mkHost)
 │   ├── hosts/proxmox/
 │   ├── roles/system/base.nix
-│   ├── modules/system/observability/    # VL + VM + Grafana + journal upload
+│   ├── modules/system/observability/    # VL + VM + Grafana
 │   └── home-manager → users/michael/home-server.nix
 │       └── roles/home/development.nix
 │
