@@ -14,6 +14,7 @@
     pavucontrol
     playerctl
     junction
+    orca-slicer
   ];
 
   imports = [
