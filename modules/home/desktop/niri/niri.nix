@@ -21,7 +21,6 @@
         }
         touchpad {
             tap
-            dwt
             natural-scroll
             accel-speed 0.2
             accel-profile "flat"
