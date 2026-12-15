@@ -49,6 +49,7 @@
     ../../modules/home/editors/claude.nix
     ../../modules/home/editors/grafana-mcp.nix
     ../../modules/home/editors/victorialogs-mcp.nix
+    ../../modules/home/editors/homeassistant-mcp.nix
     ../../modules/home/desktop/xdg.nix
     ../../modules/home/desktop/chromium.nix
     ../../modules/home/desktop/librewolf.nix
