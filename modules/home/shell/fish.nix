@@ -51,7 +51,21 @@
       enableFishIntegration = true;
       settings = {
         add_newline = false;
-        format = "$directory$git_branch$nix_shell$cmd_duration$character";
+        format = "$username$hostname$directory$git_branch$nix_shell$cmd_duration$character";
+
+        username = {
+          show_always = false;
+          format = "\\[[$user@]($style)";
+          style_user = "bold green";
+          style_root = "bold green";
+        };
+
+        hostname = {
+          ssh_only = true;
+          trim_at = ".";
+          format = "[$hostname\\]]($style) ";
+          style = "bold green";
+        };
 
         cmd_duration = {
           min_time = 2000;
