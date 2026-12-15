@@ -1,7 +1,6 @@
 {
   pkgs,
   lib,
-  isLinux ? false,
   ...
 }:
 
@@ -88,63 +87,8 @@ in
         "Read(//run/user/*/secrets.d/**)"
       ];
 
-      sandbox = {
-        enabled = true;
-        autoAllowBashIfSandboxed = true;
-        allowUnsandboxedCommands = false;
-        failIfUnavailable = true;
-
-        # nix needs the daemon socket (seccomp blocks it) and libgit2 chokes
-        # on the sandbox's .gitmodules mask; git commit needs gpg-agent to sign.
-        # Only the subcommands the agent loop actually needs go unsandboxed:
-        # `nix run` stays sandboxed except for the repo's own lint apps, and
-        # `nix shell`/`develop` are never allowed out.
-        excludedCommands = [
-          "nix build *"
-          "nix eval *"
-          "nix flake *"
-          "nix fmt *"
-          "nix log *"
-          "nix run .#check *"
-          "nix run .#check-eval *"
-          "nix-eval-jobs *"
-          "nh *"
-          "git commit *"
-        ];
-
-        filesystem = {
-          allowWrite = [
-            "~/.cache/nix"
-            "~/.local/state/nix"
-          ];
-          # Sandbox paths are real paths (`/run/...` is absolute, unlike the
-          # permission rules above), and on Linux a wildcard only works after
-          # the first directory name of the full path. `~/.config/sops-nix`
-          # points into the runtime dir, so both sides are denied here.
-          denyRead = [
-            "~/.ssh"
-            "~/.config/sops"
-            "~/.config/sops-nix"
-            "/run/user/*/secrets.d"
-            "~/.docker"
-            "~/.config/gh"
-            "~/.git-credentials"
-            "~/.config/git/credentials"
-          ];
-        };
-
-        network.allowedDomains = [
-          "api.anthropic.com"
-          "claude.ai"
-          "platform.claude.com"
-          "cache.nixos.org"
-          "github.com"
-          "api.github.com"
-          "codeload.github.com"
-          "raw.githubusercontent.com"
-          "objects.githubusercontent.com"
-        ];
-      };
+      # No OS sandbox: Bash runs unsandboxed behind the normal permission
+      # prompts, matching OpenCode's edit/shell/web ask policy.
     };
 
     context = ''
@@ -153,11 +97,6 @@ in
       descriptions. Follow the repository's AGENTS.md.
     '';
   };
-
-  home.packages = lib.optionals isLinux [
-    pkgs.bubblewrap
-    pkgs.socat
-  ];
 
   # Global dispatcher: blocks manual attribution even if the model ignores the
   # attribution settings, while preserving each repo's existing hooks.
