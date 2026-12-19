@@ -6,8 +6,6 @@
 {
   fonts.packages = with pkgs; [
     source-code-pro
-    dejavu_fonts
-    noto-fonts-color-emoji
   ];
 
   fonts.fontconfig.defaultFonts = {

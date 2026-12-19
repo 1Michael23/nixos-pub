@@ -18,7 +18,6 @@
 
   home.packages = with pkgs; [
     jq
-    gdu
   ];
 
   imports = [

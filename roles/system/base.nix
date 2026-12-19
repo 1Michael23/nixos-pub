@@ -7,8 +7,6 @@
 
 {
   environment.systemPackages = with pkgs; [
-    btop
-    tlrc # tldr
     pfetch-rs
     duf
     usbutils

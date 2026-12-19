@@ -70,12 +70,13 @@ in
       attribution = false;
       includeCoAuthoredBy = false;
 
-      # The sandbox only covers Bash, so the Read tool (and the Edit/Write
-      # tools, which inherit Read deny rules) needs its own rules. Absolute
-      # paths need `//` here: a single `/` anchors at the settings source, so
-      # `Read(/run/...)` would match `~/.claude/run/...` and protect nothing.
-      # `~/.config/sops-nix/secrets` is a symlink into the runtime secrets dir,
-      # so the real path is listed too; it holds the private age key.
+      # Deny credential paths to the Read tool (and Edit/Write, which inherit
+      # Read deny rules). Absolute paths need `//` here: a single `/` anchors
+      # at the settings source, so `Read(/run/...)` would match
+      # `~/.claude/run/...` and protect nothing. `~/.config/sops-nix` is a
+      # symlink into the runtime secrets dir, so the real path is listed too;
+      # it holds the private age key. Bash is unsandboxed behind the normal
+      # permission prompts, matching OpenCode's edit/shell/web ask policy.
       permissions.deny = [
         "Read(~/.ssh/**)"
         "Read(~/.config/sops/**)"
@@ -86,9 +87,6 @@ in
         "Read(~/.config/git/credentials)"
         "Read(//run/user/*/secrets.d/**)"
       ];
-
-      # No OS sandbox: Bash runs unsandboxed behind the normal permission
-      # prompts, matching OpenCode's edit/shell/web ask policy.
     };
 
     context = ''

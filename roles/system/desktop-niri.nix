@@ -22,25 +22,6 @@
         '';
       });
     })
-    # localsend's Flutter runner NEEDs libz.so.1 and has no zlib in RUNPATH.
-    # nixpkgs sets `runtimeDependencies = [ zlib ]`, but its dart-fixup-hook
-    # emits the LD_LIBRARY_PATH entry with literal double quotes, and
-    # localsend's own `extraWrapProgramArgs` uses a literal `$out`, so the
-    # wrapped binary still dies with "libz.so.1: cannot open shared object
-    # file" (checked against localsend 1.18.0 in nixpkgs c555305). Append a
-    # real path ourselves. `$ORIGIN/lib` in the main ELF already covers
-    # $out/app/localsend/lib, so only zlib needs adding.
-    # TODO: drop once nixpkgs' dart-fixup-hook emits an unquoted lib path.
-    (_final: prev: {
-      localsend = prev.localsend.overrideAttrs (old: {
-        extraWrapProgramArgs = (old.extraWrapProgramArgs or [ ]) ++ [
-          "--suffix"
-          "LD_LIBRARY_PATH"
-          ":"
-          "${prev.lib.getLib prev.zlib}/lib"
-        ];
-      });
-    })
   ];
 
   environment = {
@@ -54,10 +35,7 @@
     pathsToLink = [ "/share/wayland-sessions" ];
 
     systemPackages = with pkgs; [
-      # Patched via the overlay above.
-      niri
       xwayland-satellite
-      dbus
 
       nautilus
       nautilus-open-any-terminal
@@ -69,7 +47,6 @@
       gst_all_1.gst-plugins-bad
       gst_all_1.gst-libav
 
-      flatpak
       gnome-software
 
       mesa
@@ -83,7 +60,6 @@
       mpv
       imv
       ffmpeg
-      unzip
       p7zip
       unrar
       trash-cli
@@ -146,7 +122,6 @@
       enable = true;
       pulse.enable = true;
       alsa.enable = true;
-      jack.enable = true;
     };
   };
 
@@ -238,7 +213,7 @@
       xdg-desktop-portal-gnome
       xdg-desktop-portal-gtk
     ];
-    configPackages = [ pkgs.niri ];
+    configPackages = [ pkgs.niri ]; # patched via the overlay above
     xdgOpenUsePortal = true;
     config.common = {
       default = [
@@ -248,11 +223,4 @@
       "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
     };
   };
-
-  fonts.fontconfig.defaultFonts = {
-    monospace = [ "DejaVu Sans Mono" ];
-    sansSerif = [ "DejaVu Sans" ];
-    serif = [ "DejaVu Serif" ];
-  };
-
 }
