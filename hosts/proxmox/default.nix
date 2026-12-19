@@ -21,6 +21,7 @@ in
     ./nvidia.nix
     ../../modules/system/services/media.nix
     ../../modules/system/services/crafty.nix
+    ../../modules/system/services/hermes.nix
     ../../modules/system/observability/server.nix
     ../../modules/system/observability/grafana.nix
 
@@ -38,6 +39,7 @@ in
   system.stateVersion = "25.05";
 
   boot = {
+    # Pin the 6.12 LTS series for the NVIDIA legacy 580 driver.
     kernelPackages = lib.mkForce pkgs.linuxPackages_6_12;
     kernelModules = [ "virtio_balloon" ];
     loader.systemd-boot.enable = true;
@@ -51,7 +53,10 @@ in
       enable = true;
       interval = "weekly";
     };
-    tailscale.extraSetFlags = [ "--advertise-exit-node" ];
+    tailscale.extraSetFlags = [
+      "--advertise-exit-node"
+      "--advertise-routes=10.30.0.0/24"
+    ];
     iperf3 = {
       enable = true;
       openFirewall = true;

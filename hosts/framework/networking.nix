@@ -20,8 +20,13 @@
     # SSH is reachable over the tailnet only; tailscale0 is trusted.
     openssh.openFirewall = false;
 
-    # Laptop routes nothing for the tailnet.
-    tailscale.useRoutingFeatures = lib.mkForce "client";
+    tailscale = {
+      useRoutingFeatures = lib.mkForce "client";
+      extraSetFlags = [
+        "--accept-dns=true"
+        "--accept-routes"
+      ];
+    };
 
     resolved = {
       enable = true;

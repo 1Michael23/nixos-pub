@@ -58,6 +58,13 @@ in
         reporting_enabled = false;
         check_for_updates = false;
       };
+      # Read-only access for agents (Hermes and the framework MCP clients all
+      # go through Grafana's datasource proxy). Firewall keeps this off LAN/public.
+      "auth.anonymous" = {
+        enabled = true;
+        org_name = "Main Org.";
+        org_role = "Viewer";
+      };
     };
   };
 

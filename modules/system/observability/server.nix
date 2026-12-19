@@ -8,7 +8,12 @@
 
 let
   sources = import ./sources.nix;
-  inherit (sources) hosts ports retention;
+  inherit (sources)
+    containers
+    hosts
+    ports
+    retention
+    ;
 
   # Locks VM's delete_series (/api/v1/admin/tsdb/delete_series), otherwise
   # open to the whole tailnet. Minted per start in the unit's 0700 runtime
@@ -86,7 +91,7 @@ in
     "-${lib.getExe pkgs.openssl} rand -hex 32 -out ${vmDeleteKey}";
 
   networking.firewall.extraCommands = lib.concatLines [
-    (allow "tcp" ports.victorialogs pveAndHa)
+    (allow "tcp" ports.victorialogs ([ hosts.truenas ] ++ pveAndHa))
     (allow "tcp" ports.victoriametrics pveAndHa)
     # UniFi syslog
     (allow "tcp" ports.syslog [ hosts.unifi ])
@@ -95,8 +100,11 @@ in
     (allow "tcp" ports.syslog [ hosts.truenas ])
     (allow "udp" ports.syslog [ hosts.truenas ])
     (allow "tcp" ports.graphite [ hosts.truenas ])
-    # Grafana for Kuma monitors
-    (allow "tcp" ports.grafana [ hosts.homeassistant ])
+    # Grafana for Kuma monitors and the Hermes container; read-only Viewer.
+    (allow "tcp" ports.grafana [
+      hosts.homeassistant
+      containers.podman
+    ])
   ];
   # No extraStopCommands: stop/reload flush the nixos-fw chain (after
   # removing the INPUT jump), so the -A rules need no explicit cleanup.

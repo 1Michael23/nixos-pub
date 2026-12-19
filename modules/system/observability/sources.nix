@@ -23,6 +23,12 @@
     truenas = "10.30.0.22"; # syslog -> victorialogs, reporting exporter -> graphite
   };
 
+  # Container bridge networks allowed to reach Grafana (read-only Viewer via
+  # the datasource proxy); VictoriaLogs/VictoriaMetrics stay blocked from it.
+  containers = {
+    podman = "10.88.0.0/16"; # rootful Podman default network (Hermes agent)
+  };
+
   ports = {
     victorialogs = 9428;
     syslog = 5514;

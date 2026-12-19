@@ -11,13 +11,16 @@
 {
   home = {
     username = "michael";
-    homeDirectory = if pkgs.stdenv.hostPlatform.isDarwin then "/Users/michael" else "/home/michael";
+    homeDirectory = if isDarwin then "/Users/michael" else "/home/michael";
     stateVersion = "25.05";
   };
 
   sops = {
     age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
     defaultSopsFile = if isDarwin then ../../secrets/mbp.yaml else ../../secrets/framework.yaml;
+    secrets = lib.mkIf isLinux {
+      grafana-mcp-token = { };
+    };
   };
 
   home.packages =
@@ -25,8 +28,8 @@
     lib.optionals isLinux [
       onlyoffice-desktopeditors
       moonlight-qt
-      openssh
       papers
+      trayscale
       jq
       bitwarden-cli
       gcr_3 # gcr-prompter: provides org.gnome.keyring.SystemPrompter for gnome-keyring
@@ -70,12 +73,12 @@
       theme_background = false;
       truecolor = true;
       proc_sorting = "cpu lazy";
-      show_gpu = pkgs.stdenv.hostPlatform.isLinux;
+      show_gpu = isLinux;
       update_ms = 500;
     };
   };
 
-  services.gnome-keyring = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  services.gnome-keyring = lib.mkIf isLinux {
     enable = true;
   };
 
@@ -84,7 +87,7 @@
     LANG = "en_AU.UTF-8";
     NH_FLAKE = "${config.home.homeDirectory}/dev/nixos-pub";
   }
-  // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+  // lib.optionalAttrs isLinux {
     TERMINAL = "alacritty";
 
   };

@@ -23,8 +23,6 @@ let
   };
 in
 {
-  sops.secrets.grafana-mcp-token = { };
-
   programs.claude-code.mcpServers.grafana = {
     type = "stdio";
     inherit command args env;
