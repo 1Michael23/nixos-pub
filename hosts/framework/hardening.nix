@@ -12,7 +12,10 @@
     dbus.implementation = "broker";
     logrotate.enable = true;
     journald = {
-      settings.Journal.Storage = "persistent";
+      settings.Journal = {
+        Storage = "persistent";
+        SystemMaxUse = "1G";
+      };
       # Laptop logs are sensitive and stay local (agents read them here). A
       # plain false, not mkForce, so any future import of a module that
       # enables upload fails evaluation with a conflict instead of shipping.
