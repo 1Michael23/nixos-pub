@@ -39,9 +39,9 @@ in
   gtk = {
     enable = true;
     font = {
-      name = "DejaVu Sans";
+      name = "Inter";
       size = 11;
-      package = pkgs.dejavu_fonts;
+      package = pkgs.inter;
     };
   };
 
@@ -66,6 +66,9 @@ in
         "image/bmp" = [ "org.nomacs.ImageLounge.desktop" ];
 
         "image/x-sony-arw" = [ "re.sonny.Junction.desktop" ];
+
+        "text/plain" = [ "codium.desktop" ];
+        "text/markdown" = [ "codium.desktop" ];
 
         "video/mp4" = [ "mpv.desktop" ];
         "video/x-matroska" = [ "mpv.desktop" ];

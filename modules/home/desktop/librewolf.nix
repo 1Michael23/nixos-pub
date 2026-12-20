@@ -5,6 +5,12 @@
 }:
 
 {
+  # Noctalia's Pywalfox host writes its native-messaging manifest for
+  # Mozilla-compatible browsers under ~/.mozilla; LibreWolf additionally
+  # reads its own ~/.librewolf/native-messaging-hosts directory.
+  home.file.".librewolf/native-messaging-hosts/pywalfox.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.mozilla/native-messaging-hosts/pywalfox.json";
+
   programs.librewolf = {
     enable = true;
 
@@ -21,6 +27,7 @@
         darkreader
         consent-o-matic
         dearrow
+        pywalfox
       ];
 
       settings = {
@@ -47,6 +54,9 @@
         "browser.tabs.warnOnClose" = false;
         "browser.aboutConfig.showWarning" = false;
         "apz.gtk.kinetic_scroll.enabled" = true;
+        # Fullscreen web content should request compositor fullscreen rather
+        # than only hiding browser chrome inside the tiled window.
+        "full-screen-api.ignore-widgets" = false;
 
         "privacy.fingerprintingProtection" = true;
         "privacy.fingerprintingProtection.overrides" = "+AllTargets,-CSSPrefersColorScheme,-JSDateTimeUTC";

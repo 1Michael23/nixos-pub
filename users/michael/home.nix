@@ -90,5 +90,13 @@
   // lib.optionalAttrs isLinux {
     TERMINAL = "alacritty";
 
+    # Keep these in the login/Home Manager environment rather than niri's
+    # `environment {}` block: Noctalia runs as a systemd user unit and launches
+    # apps through systemd, which does not inherit niri's child-only env.
+    QT_QPA_PLATFORM = "wayland";
+    MOZ_ENABLE_WAYLAND = "1";
+    NIXOS_OZONE_WL = "1";
+    AMD_VULKAN_ICD = "RADV";
+    LIBVA_DRIVER_NAME = "radeonsi";
   };
 }

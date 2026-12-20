@@ -64,8 +64,12 @@
       unrar
       trash-cli
       wf-recorder
+      gpu-screen-recorder
       easyeffects
       lm_sensors
+      simple-scan
+      system-config-printer
+      sushi
     ];
   };
 
@@ -175,14 +179,6 @@
         obs-vaapi # optional AMD hardware acceleration
         obs-gstreamer
         obs-vkcapture
-      ];
-    };
-
-    thunar = {
-      enable = true;
-      plugins = with pkgs; [
-        thunar-archive-plugin
-        thunar-volman
       ];
     };
 

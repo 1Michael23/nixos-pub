@@ -215,8 +215,6 @@ in
       HandlePowerKeyLongPress = "poweroff";
     };
 
-    blueman.enable = true;
-
     fprintd.enable = true;
     fwupd.enable = true;
 

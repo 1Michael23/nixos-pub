@@ -141,18 +141,10 @@
         path "xwayland-satellite"
     }
 
-    environment {
-        QT_QPA_PLATFORM "wayland"
-        MOZ_ENABLE_WAYLAND "1"
-        NIXOS_OZONE_WL "1"
-        AMD_VULKAN_ICD "RADV"
-        LIBVA_DRIVER_NAME "radeonsi"
-    }
-
     window-rule {
         match app-id=".*"
         background-effect { blur true; }
-        geometry-corner-radius 10
+        geometry-corner-radius 12
         clip-to-geometry true
     }
 
@@ -165,18 +157,43 @@
     }
 
     window-rule {
-        match app-id=r#"^(org\.gnome\.Nautilus|nautilus|[Tt]hunar)$"#
+        match app-id=r#"^(org\.gnome\.Nautilus|nautilus)$"#
         opacity 0.9
         draw-border-with-background false
     }
 
     window-rule {
-        match app-id="^pavucontrol$"
+        match app-id=r#"^(onlyoffice-desktopeditors|ONLYOFFICE)$"#
+        open-maximized true
+    }
+
+    window-rule {
+        match app-id=r#"^(com\.orcaslicer\.OrcaSlicer|orca-slicer|OrcaSlicer)$"#
+        open-maximized true
+    }
+
+    window-rule {
+        match app-id=r#"^(org\.gnome\.FileRoller|file-roller)$"#
         open-floating true
     }
 
     window-rule {
-        match app-id="^blueman-manager$"
+        match app-id=r#"^(org\.gnome\.DiskUtility|gnome-disks)$"#
+        open-floating true
+    }
+
+    window-rule {
+        match app-id=r#"^(com\.github\.wwmm\.easyeffects|easyeffects)$"#
+        open-floating true
+    }
+
+    window-rule {
+        match app-id=r#"^(org\.localsend\.localsend_app|localsend_app|LocalSend)$"#
+        open-floating true
+    }
+
+    window-rule {
+        match app-id="^pavucontrol$"
         open-floating true
     }
 
@@ -253,6 +270,8 @@
         Mod+Shift+Slash { show-hotkey-overlay; }
 
         Mod+Return hotkey-overlay-title="Terminal" { spawn "alacritty"; }
+        Mod+E hotkey-overlay-title="Files" { spawn "nautilus"; }
+        Mod+B hotkey-overlay-title="Chromium" { spawn "chromium"; }
         Mod+Space hotkey-overlay-title="Launcher" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
         Mod+Period hotkey-overlay-title="Emoji picker" { spawn "noctalia" "msg" "panel-toggle" "launcher" "/emo"; }
         Mod+W hotkey-overlay-title="Wallpaper" { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }
@@ -264,6 +283,7 @@
         Mod+Comma hotkey-overlay-title="Noctalia settings" { spawn "noctalia" "msg" "settings-toggle"; }
         Mod+Shift+E hotkey-overlay-title="Session menu" { spawn "noctalia" "msg" "panel-toggle" "session"; }
         Mod+Alt+L hotkey-overlay-title="Lock" { spawn "noctalia" "msg" "session" "lock"; }
+        Mod+Alt+R hotkey-overlay-title="Toggle screen recording" { spawn "noctalia" "msg" "plugin" "noctalia/screen_recorder:service" "all" "toggle"; }
         Alt+Tab hotkey-overlay-title="Window switcher" { spawn "noctalia" "msg" "window-switcher" "hold"; }
 
         Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
@@ -359,7 +379,7 @@
         Print hotkey-overlay-title="Screenshot region" { spawn "noctalia" "msg" "screenshot-region"; }
         Mod+Print hotkey-overlay-title="Screenshot fullscreen" { spawn "noctalia" "msg" "screenshot-fullscreen"; }
         Mod+Shift+Print hotkey-overlay-title="Screenshot annotate" { spawn "noctalia" "msg" "screenshot-annotate"; }
-        Alt+Print { screenshot-window; }
+        Alt+Print hotkey-overlay-title="Screenshot window" { spawn "noctalia" "msg" "screenshot-window"; }
 
         XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; }
         XF86AudioLowerVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-down"; }
@@ -368,6 +388,7 @@
         XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
         XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
         XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
+        XF86AudioStop allow-when-locked=true { spawn "playerctl" "stop"; }
 
         Mod+XF86AudioRaiseVolume hotkey-overlay-title="Spotify volume up" { spawn "playerctl" "-p" "spotify" "volume" "0.02+"; }
         Mod+XF86AudioLowerVolume hotkey-overlay-title="Spotify volume down" { spawn "playerctl" "-p" "spotify" "volume" "0.02-"; }
