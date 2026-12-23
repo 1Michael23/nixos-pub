@@ -33,8 +33,8 @@
       settings.Resolve = {
         DNSSEC = "false";
         FallbackDNS = [
-          "10.30.0.7"
           "1.1.1.1"
+          "9.9.9.9"
         ];
       };
     };

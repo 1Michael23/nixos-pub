@@ -100,7 +100,7 @@ in
     (allow "tcp" ports.syslog [ hosts.truenas ])
     (allow "udp" ports.syslog [ hosts.truenas ])
     (allow "tcp" ports.graphite [ hosts.truenas ])
-    # Grafana for Kuma monitors and the Hermes container; read-only Viewer.
+    # Grafana for Kuma monitors and the Hermes container (anonymous Viewer).
     (allow "tcp" ports.grafana [
       hosts.homeassistant
       containers.podman

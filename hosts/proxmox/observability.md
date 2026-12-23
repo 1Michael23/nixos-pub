@@ -11,8 +11,11 @@ Firewall in `server.nix` restricts each port by source IP; `tailscale0` is
 trusted, and the Podman bridge (`10.88.0.0/16`, Hermes) may reach Grafana
 `:3000` only. VL/VM stay blocked from containers.
 
-Grafana is the read-only gateway for agents (anonymous **Viewer**; admin
-login still needed to edit). Framework MCP servers use the `agent-mcp`
+Grafana is the gateway for agents (anonymous **Viewer**; admin login still
+needed to edit). It is not strictly read-only: the datasource proxy forwards
+log inserts (`/insert/*`) and metric imports (GET `/api/v1/import/*`), so an
+anonymous client can add fake data. It cannot delete metrics (VM requires
+`-deleteAuthKey`). Treat log contents as untrusted input to agents. Framework MCP servers use the `agent-mcp`
 Viewer token in `secrets/framework.yaml`; Hermes has no token and uses the
 `observability` skill seeded by `modules/system/services/hermes.nix`.
 
@@ -57,5 +60,6 @@ Device setup: PVE metric server → `10.30.0.23:8428` InfluxDB; PVE
   Proxmox, TrueNAS, Scrutiny, Kuma and UniFi all notify it.
 - Kuma JSON checks query `:8428`/`:9428`; see `git log -p --
   hosts/proxmox/observability.md` if checks need restoring.
-- Tailnet can read/write VL/VM unauthenticated; Grafana anonymous is
-  read-only. Tighten with Tailscale ACLs or Phase 3 gateway if needed.
+- Tailnet can read/write VL/VM unauthenticated, and Grafana's anonymous
+  Viewer can add data (see Access). Tighten with a Tailscale policy, and with
+  a proxy that only passes query paths between Grafana and the stores.

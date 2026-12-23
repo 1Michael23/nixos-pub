@@ -1,8 +1,8 @@
 # Log access to the proxmox observability stack for Claude Code and OpenCode.
 # Goes through Grafana's datasource proxy for VictoriaLogs, using the same
 # agent-mcp Viewer token as grafana-mcp.nix (sops, secrets/framework.yaml).
-# Grafana enforces read-only and VictoriaLogs stays reachable only from the
-# host plus the tailnet, never directly from Hermes' Podman network.
+# The server only calls VictoriaLogs' query APIs; Grafana's proxy itself does
+# not block writes (see grafana.nix).
 # Imported on framework only (home.nix isLinux).
 {
   config,
