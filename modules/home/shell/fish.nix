@@ -15,8 +15,8 @@
       enable = true;
       interactiveShellInit = ''
         set fish_greeting
-        set -gx PATH $HOME/.local/bin $PATH
-        ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "set -gx PATH /opt/homebrew/bin $PATH"}
+        fish_add_path --path --move $HOME/.local/bin
+        ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "fish_add_path --path --move /opt/homebrew/bin"}
         set -gx SOPS_AGE_KEY_FILE ~/.config/sops/age/keys.txt
       '';
       shellAliases = {

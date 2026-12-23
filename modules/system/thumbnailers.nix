@@ -13,10 +13,6 @@ let
       imagemagick
     ];
     text = ''
-      set -o errexit
-      set -o nounset
-      set -o pipefail
-
       input=$1
       output=$2
       size=$3
@@ -77,7 +73,6 @@ in
   environment.systemPackages = [
     pkgs.gdk-pixbuf
     pkgs.ffmpegthumbnailer
-    pkgs.tumbler
     rawThumbnailer
     rawThumbnailerFile
   ];

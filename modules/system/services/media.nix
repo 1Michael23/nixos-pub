@@ -74,7 +74,7 @@
           h264 = true;
           hevc = true;
           vp9 = true;
-          av1 = true;
+          # No av1: the Quadro P5000 (Pascal) has no AV1 decoder.
         };
         hardwareEncodingCodecs = {
           hevc = true;

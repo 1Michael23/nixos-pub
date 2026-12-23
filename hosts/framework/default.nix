@@ -161,29 +161,12 @@ in
     nixos.enable = false;
   };
 
-  nix = {
-    settings = {
-      max-jobs = "auto";
-      cores = 0;
-      keep-outputs = true;
-      keep-derivations = true;
-      auto-optimise-store = true;
-      download-buffer-size = 268435456;
-
-      experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
-    };
-
-    gc = {
-      automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 14d";
-      persistent = true;
-    };
-
-    optimise.automatic = true;
+  nix.settings = {
+    max-jobs = "auto";
+    cores = 0;
+    keep-outputs = true;
+    keep-derivations = true;
+    download-buffer-size = 268435456;
   };
 
   systemd = {
@@ -229,14 +212,10 @@ in
         KERNEL=="renderD*", GROUP="render", MODE="0660"
         KERNEL=="card*",   GROUP="video",  MODE="0660"
         KERNEL=="kfd",     GROUP="render", MODE="0660"
-
-        # Keychron Q1 HE (HID access for WebHID); scope to the vendor so other
-        # raw HID devices are not exposed to every user.
-        SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", TAG+="uaccess"
       '';
       packages = with pkgs; [
         logitech-udev-rules
-        keychron-udev-rules
+        keychron-udev-rules # Q1 HE: hidraw access for WebHID
       ];
     };
   };

@@ -6,6 +6,11 @@
 
     opencode.url = "github:anomalyco/opencode";
 
+    claude-code = {
+      url = "github:sadjow/claude-code-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -196,7 +201,7 @@
               name = "check-eval";
               runtimeInputs = with pkgs; [
                 coreutils
-                gnugrep
+                jq
                 nix-eval-jobs
               ];
               text = ''
@@ -204,9 +209,13 @@
                 echo ">> eval framework + proxmox + mbp (parallel)"
                 out="$(mktemp)"
                 trap 'rm -f "$out"' EXIT
-                nix-eval-jobs --flake .#hydraJobs --workers 3 --no-instantiate --show-trace > "$out"
-                if grep -q '"error"' "$out"; then
-                  echo ">> FAILED: at least one host failed to evaluate (see error above)" >&2
+                # Per-host errors are reported as JSON on stdout, not on stderr.
+                status=0
+                nix-eval-jobs --flake .#hydraJobs --workers 3 --no-instantiate --show-trace > "$out" || status=$?
+                errors="$(jq -r 'select(.error) | ">> \(.attr):\n\(.error)"' "$out")"
+                if [ -n "$errors" ] || [ "$status" -ne 0 ]; then
+                  printf '%s\n' "$errors" >&2
+                  echo ">> FAILED: at least one host failed to evaluate" >&2
                   exit 1
                 fi
                 echo ">> OK: all hosts eval"

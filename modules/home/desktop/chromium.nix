@@ -9,8 +9,7 @@
     enable = true;
     package = pkgs.ungoogled-chromium;
     commandLineArgs = [
-      "--enable-features=VaapiVideoDecoder"
-      "--disable-features=UseChromeOSDirectVideoDecoder"
+      "--enable-features=AcceleratedVideoDecodeLinuxGL"
     ];
   };
 
@@ -21,7 +20,6 @@
     icon = "chromium";
     terminal = false;
     categories = [
-      "Application"
       "Network"
       "WebBrowser"
     ];

@@ -11,7 +11,6 @@
     withPython3 = false;
 
     extraPackages = with pkgs; [
-      nil
       nixd
       nixfmt
       rust-analyzer
@@ -47,13 +46,28 @@
       vim.o.splitright = true
       vim.o.splitbelow = true
 
+      vim.lsp.enable({ "nixd", "rust_analyzer", "pyright", "ruff" })
+
       vim.api.nvim_create_autocmd("BufWritePre", {
         pattern = "*.nix",
-        callback = function() vim.lsp.buf.format() end,
+        callback = function(args)
+          if #vim.lsp.get_clients({ bufnr = args.buf, method = "textDocument/formatting" }) > 0 then
+            vim.lsp.buf.format({ bufnr = args.buf })
+          end
+        end,
       })
 
+      -- No-op for filetypes without an installed parser.
+      vim.api.nvim_create_autocmd("FileType", {
+        callback = function(args) pcall(vim.treesitter.start, args.buf) end,
+      })
+
+      require("lualine").setup()
+      require("nvim-tree").setup()
     '';
     plugins = with pkgs.vimPlugins; [
+      nvim-lspconfig # server definitions for vim.lsp.enable
+
       telescope-nvim
       plenary-nvim
 

@@ -6,7 +6,6 @@
   environment.systemPackages = with pkgs; [
     virt-viewer
     spice
-    spice-protocol
     virtio-win
     win-spice
     adwaita-icon-theme
@@ -21,7 +20,6 @@
     };
     spiceUSBRedirection.enable = true;
   };
-  services.spice-vdagentd.enable = true;
   programs.virt-manager.enable = true;
 
 }

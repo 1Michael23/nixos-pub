@@ -26,6 +26,8 @@
   home.packages =
     with pkgs;
     lib.optionals isLinux [
+      imhex
+      kicad
       onlyoffice-desktopeditors
       moonlight-qt
       papers
@@ -39,6 +41,8 @@
   imports = [
     ../../roles/home/development.nix
     ../../roles/home/photography.nix
+    ../../modules/home/editors/vscodium.nix
+    ../../modules/home/editors/antigravity.nix
     ../../modules/home/shell/ssh.nix
     ../../modules/home/shell/gpg-agent.nix
     ../../modules/home/shell/fastfetch.nix

@@ -38,7 +38,6 @@
       xwayland-satellite
 
       nautilus
-      nautilus-open-any-terminal
       file-roller
 
       gst_all_1.gstreamer
@@ -49,8 +48,6 @@
 
       gnome-software
 
-      mesa
-      vulkan-loader
       vulkan-tools
 
       libva-utils
@@ -92,9 +89,10 @@
         session.default = "Niri";
         keyboard.layout = "us";
         auth.allow_empty_password = false;
-        # Match Niri's DP-9/DP-10 mode so login does not switch from the
-        # greeter's 60 Hz to Niri's 144 Hz and flash the display.
-        output.refresh_rate = "DP-9:144; DP-10:144; eDP-1:60";
+        # Match Niri's external mode so login does not switch from the
+        # greeter's 60 Hz to Niri's 144 Hz and flash the display. The dock
+        # renumbers the connector across DP-9..DP-12.
+        output.refresh_rate = "DP-9:144; DP-10:144; DP-11:144; DP-12:144; eDP-1:60";
         appearance = {
           hide_logo = true;
           power_buttons_position = "hidden";
@@ -158,11 +156,7 @@
     enable = true;
     enable32Bit = true;
     extraPackages = with pkgs; [
-      libva
-      mesa
-      libva-vdpau-driver
       libvdpau-va-gl
-      vulkan-loader
       vulkan-validation-layers
     ];
   };
@@ -186,15 +180,18 @@
       enable = true;
       profiles.user.databases = [
         {
-          settings."com/github/stunkymonkey/nautilus-open-any-terminal" = {
-            terminal = "'alacritty'";
-          };
           settings."org/gnome/nautilus/preferences" = {
             show-image-thumbnails = "always";
             thumbnail-limit = lib.gvariant.mkUint64 100;
           };
         }
       ];
+    };
+
+    # Also exports the extension path Nautilus needs to load it.
+    nautilus-open-any-terminal = {
+      enable = true;
+      terminal = "alacritty";
     };
 
     localsend = {

@@ -59,9 +59,6 @@ in
 
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-      imhex
-      kicad
-
       (python313.withPackages (
         ps:
         pythonPackages ps
@@ -81,6 +78,8 @@ in
       ))
     ];
 
+  programs.antigravity-cli.enable = true;
+
   programs.nix-index = {
     enable = true;
     enableFishIntegration = true;
@@ -89,8 +88,6 @@ in
   imports = [
     ../../modules/home/shell/fish.nix
     ../../modules/home/shell/git.nix
-    ../../modules/home/editors/vscodium.nix
-    ../../modules/home/editors/antigravity.nix
     ../../modules/home/editors/opencode.nix
     ../../modules/home/editors/pi.nix
     ../../modules/home/editors/neovim.nix

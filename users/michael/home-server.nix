@@ -11,21 +11,13 @@
     stateVersion = "25.05";
   };
 
-  sops = {
-    age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
-    defaultSopsFile = ../../secrets/proxmox.yaml;
-  };
-
   home.packages = with pkgs; [
     jq
   ];
 
   imports = [
-    ../../modules/home/shell/fish.nix
-    ../../modules/home/shell/git.nix
     ../../modules/home/shell/fastfetch.nix
     ../../roles/home/development.nix
-
   ];
 
   programs.btop = {

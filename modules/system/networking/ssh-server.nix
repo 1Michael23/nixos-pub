@@ -28,14 +28,17 @@
           MaxAuthTries = 3;
           MaxSessions = 2;
           ClientAliveInterval = 300;
-          ClientAliveCountMax = 0;
+          ClientAliveCountMax = 3; # 0 would disable the timeout
           TCPKeepAlive = false;
           AllowTcpForwarding = true; # Needed for vscode-server
           AllowAgentForwarding = false;
           LogLevel = "VERBOSE";
           PermitRootLogin = "no";
           KexAlgorithms = [
-            # Key Exchange Algorithms in priority order
+            # Key Exchange Algorithms in priority order, post-quantum first
+            "mlkem768x25519-sha256"
+            "sntrup761x25519-sha512@openssh.com"
+            "curve25519-sha256"
             "curve25519-sha256@libssh.org"
             "ecdh-sha2-nistp521"
             "ecdh-sha2-nistp384"

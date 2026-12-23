@@ -55,12 +55,6 @@
   systemd.packages = [ pkgs.usbguard-notifier ];
   systemd.user.services.usbguard-notifier.wantedBy = [ "graphical-session.target" ];
 
-  # Audit events to journald via auditd
-  environment.etc."usbguard/usbguard-daemon.conf.d/10-audit.conf".text = ''
-    AuditBackend=LinuxAudit
-    AuditFilePath=/var/log/usbguard/usbguard-audit.log
-  '';
-
   environment.systemPackages = with pkgs; [
     usbguard-notifier
     inputs.usbguard-fuzzel.packages.${pkgs.stdenv.hostPlatform.system}.default

@@ -88,8 +88,6 @@ in
         "python.defaultInterpreterPath" = "${config.home.profileDirectory}/bin/python3";
 
         "telemetry.telemetryLevel" = "off";
-        "telemetry.enableCrashReporter" = false;
-        "telemetry.enableTelemetry" = false;
         "redhat.telemetry.enabled" = false;
 
         "editor.formatOnSave" = true;

@@ -12,28 +12,6 @@ in
       size = 24;
       gtk.enable = true;
     };
-
-    file = {
-      ".config/gtk-3.0/bookmarks".text = ''
-        file://${home}/Downloads Downloads
-        file://${home}/Documents Documents
-        file://${home}/dev Dev
-        file://${home}/Pictures Pictures
-        file://${home}/Videos Videos
-        file://${home}/Music Music
-        file:///mnt/nas NAS
-      '';
-
-      ".config/gtk-4.0/bookmarks".text = ''
-        file://${home}/Downloads Downloads
-        file://${home}/Documents Documents
-        file://${home}/dev Dev
-        file://${home}/Pictures Pictures
-        file://${home}/Videos Videos
-        file://${home}/Music Music
-        file:///mnt/nas NAS
-      '';
-    };
   };
 
   gtk = {
@@ -43,6 +21,16 @@ in
       size = 11;
       package = pkgs.inter;
     };
+    # GTK 4 reads this file too.
+    gtk3.bookmarks = [
+      "file://${home}/Downloads Downloads"
+      "file://${home}/Documents Documents"
+      "file://${home}/dev Dev"
+      "file://${home}/Pictures Pictures"
+      "file://${home}/Videos Videos"
+      "file://${home}/Music Music"
+      "file:///mnt/nas NAS"
+    ];
   };
 
   xdg = {

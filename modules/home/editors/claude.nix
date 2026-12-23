@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  inputs,
   ...
 }:
 
@@ -18,7 +19,7 @@ let
     fi
     if [ "$hook" = "commit-msg" ]; then
       msg_file="$1"
-      if grep -Eiq '^[[:space:]]*(Co-Authored-By:.*(Claude|noreply@anthropic\.com)|Claude-Session:|Generated with.*Claude Code|noreply@anthropic\.com)' "$msg_file"; then
+      if grep -Eiq '^[[:space:]]*(Co-Authored-By:.*(Claude|noreply@anthropic\.com)|Claude-Session:|[^[:alnum:]]*Generated with.*Claude Code|noreply@anthropic\.com)' "$msg_file"; then
         echo "commit-msg: refusing AI attribution in commit message" >&2
         echo "Remove Claude/Anthropic attribution and try again." >&2
         exit 1
@@ -26,6 +27,8 @@ let
     fi
   '';
 
+  # No push-to-checkout: its mere presence replaces git's own
+  # receive.denyCurrentBranch=updateInstead working-tree update.
   gitHooks = [
     "applypatch-msg"
     "pre-applypatch"
@@ -45,11 +48,9 @@ let
     "post-receive"
     "post-update"
     "reference-transaction"
-    "push-to-checkout"
     "pre-auto-gc"
     "post-rewrite"
     "sendemail-validate"
-    "fsmonitor-watchman"
     "p4-changelist"
     "p4-prepare-changelist"
     "p4-post-changelist"
@@ -60,6 +61,7 @@ in
 {
   programs.claude-code = {
     enable = true;
+    package = inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
     mutableSettings = false;
 
     settings = {
@@ -68,7 +70,6 @@ in
       skipWorkflowUsageWarning = true;
 
       attribution = false;
-      includeCoAuthoredBy = false;
 
       # Deny credential paths to the Read tool (and Edit/Write, which inherit
       # Read deny rules). Absolute paths need `//` here: a single `/` anchors

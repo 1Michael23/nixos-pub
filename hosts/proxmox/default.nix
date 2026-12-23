@@ -31,10 +31,7 @@ in
 
   home-manager.users.michael = import ../../users/michael/home-server.nix;
 
-  home-manager.extraSpecialArgs = {
-    inherit inputs;
-    vscodeExtensions = inputs.nix-vscode-extensions.extensions.${pkgs.stdenv.hostPlatform.system};
-  };
+  home-manager.extraSpecialArgs = { inherit inputs; };
 
   system.stateVersion = "25.05";
 
@@ -78,27 +75,10 @@ in
     after = [ "victorialogs.service" ];
   };
 
-  nix = {
-    settings = {
-      experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
-      auto-optimise-store = true;
-      trusted-users = [
-        "root"
-        "michael"
-      ];
-
-    };
-
-    gc = {
-      automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 14d";
-      persistent = true;
-    };
-  };
+  nix.settings.trusted-users = [
+    "root"
+    "michael"
+  ];
 
   users.mutableUsers = true;
   users.users.michael = {
